@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free online PDF and image tools. Compress, resize and convert images easily.">
+<title>PDFWala - Free PDF & Image Tools</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#182238}
+header{background:#fff;padding:17px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #0000000b}
+.logo{font-size:23px;font-weight:800;color:#2563eb}
+nav a{margin-left:16px;text-decoration:none;color:#333;font-size:14px}
+.hero{text-align:center;padding:55px 18px 38px;background:linear-gradient(135deg,#e8efff,#f8faff)}
+.hero h1{font-size:34px;margin:0 0 14px}
+.hero h1 span{color:#2563eb}
+.hero p{color:#64748b;line-height:1.6}
+.search{max-width:430px;width:90%;padding:14px;border:1px solid #ddd;border-radius:10px;margin-top:15px;font-size:15px}
+.container{max-width:1000px;margin:35px auto;padding:0 16px}
+.section-title{font-size:23px;margin-bottom:18px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.tool{background:white;border:1px solid #e8ebf2;border-radius:13px;padding:20px 12px;text-align:center;cursor:pointer;transition:.2s}
+.tool:active{transform:scale(.97)}
+.tool .emoji{font-size:32px}
+.tool h3{font-size:15px;margin:12px 0 5px}
+.tool p{font-size:12px;color:#718096;margin:0}
+.panel{background:white;padding:22px;border-radius:14px;margin-top:25px;border:1px solid #e5eaf2}
+.panel h2{margin-top:0}
+input,select,button{font-size:15px}
+input[type=file]{width:100%;padding:13px;background:#f5f7fb;border-radius:8px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.controls input{width:100px;padding:10px;border:1px solid #ddd;border-radius:7px}
+button{border:0;background:#2563eb;color:white;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5}
+#preview{max-width:100%;max-height:250px;display:none;margin:15px auto;border-radius:8px}
+#status{color:#15803d;font-size:14px;overflow-wrap:anywhere}
+footer{text-align:center;padding:30px;color:#718096;font-size:13px}
+footer a{color:#2563eb;text-decoration:none;margin:0 8px}
+@media(max-width:500px){.hero h1{font-size:28px}nav a{margin-left:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">📁 PDFWala</div>
+<nav><a href="#tools">Tools</a><a href="#about">About</a></nav>
+</header>
+<section class="hero">
+<h1>All Your <span>PDF & Image</span> Tools</h1>
+<p>Free online tools to compress, resize and convert your files.<br>Fast, simple and easy to use.</p>
+<input class="search" id="search" placeholder="Search tools..." oninput="filterTools()">
+</section>
+<main class="container" id="tools">
+<h2 class="section-title">🖼️ Image Tools</h2>
+<div class="tools" id="toolList">
+<div class="tool" onclick="showTool('compress')"><div class="emoji">🗜️</div><h3>Image Compressor</h3><p>Reduce image size</p></div>
+<div class="tool" onclick="showTool('resize')"><div class="emoji">📐</div><h3>Image Resizer</h3><p>Change image dimensions</p></div>
+<div class="tool" onclick="showTool('pdf')"><div class="emoji">📄</div><h3>JPG to PDF</h3><p>Convert image to PDF</p></div>
+</div>
+<section class="panel" id="editor">
+<h2 id="toolTitle">Try Our Free Image Tools</h2>
+<p id="toolDesc">Choose a tool above to get started.</p>
+<input type="file" id="file" accept="image/*">
+<img id="preview" alt="Image preview">
+<div id="settings" class="controls"></div>
+<div class="controls"><button id="process" onclick="processImage()" disabled>Process Image</button></div>
+<p id="status" aria-live="polite"></p>
+</section>
+<section class="panel" id="about">
+<h2>Why use PDFWala?</h2>
+<p>Free and simple online tools. Your image processing happens in your browser. Your selected image is not uploaded to our server.</p>
+</section>
+</main>
+<footer>
+<p>© 2026 PDFWala. All rights reserved.</p>
+<a href="#about">About Us</a>
+<a href="mailto:contact@example.com">Contact</a>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let mode="compress",image=null,fileName="image";
+const file=document.getElementById("file");
+const preview=document.getElementById("preview");
+const settings=document.getElementById("settings");
+const processBtn=document.getElementById("process");
+function showTool(type){
+mode=type;
+document.getElementById("toolTitle").textContent=type==="compress"?"Image Compressor":type==="resize"?"Image Resizer":"JPG to PDF";
+document.getElementById("toolDesc").textContent=type==="compress"?"Reduce image file size.":type==="resize"?"Change image width and height.":"Convert your image into a PDF file.";
+settings.innerHTML="";
+if(type==="compress")settings.innerHTML='<label>Quality: <select id="quality"><option value=".5">50%</option><option value=".7" selected>70%</option><option value=".8">80%</option><option value=".9">90%</option></select></label>';
+if(type==="resize")settings.innerHTML='<label>Width: <input id="width" type="number" value="800" min="1"></label><label>Height: <input id="height" type="number" value="800" min="1"></label>';
+document.getElementById("status").textContent="";
+document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+file.addEventListener("change",()=>{
+const f=file.files[0];if(!f)return;
+if(!f.type.startsWith("image/")){document.getElementById("status").textContent="Please select an image.";return;}
+fileName=f.name.replace(/\.[^.]+$/,"");
+const reader=new FileReader();
+reader.onload=e=>{
+image=new Image();
+image.onload=()=>{preview.src=e.target.result;preview.style.display="block";processBtn.disabled=false;document.getElementById("status").textContent="Image loaded: "+f.name;};
+image.onerror=()=>document.getElementById("status").textContent="Could not load image.";
+image.src=e.target.result;
+};
+reader.readAsDataURL(f);
+});
+function processImage(){
+if(!image)return;
+const canvas=document.createElement("canvas");let w=image.naturalWidth,h=image.naturalHeight;
+if(mode==="resize"){w=Math.max(1,Number(document.getElementById("width").value)||800);h=Math.max(1,Number(document.getElementById("height").value)||800);}
+canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);ctx.drawImage(image,0,0,w,h);
+if(mode==="pdf"){
+if(!window.jspdf){document.getElementById("status").textContent="PDF library failed to load. Check internet.";return;}
+const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:w>h?"landscape":"portrait",unit:"px",format:[w,h]});pdf.addImage(canvas.toDataURL("JPEG",.9),"JPEG",0,0,w,h);pdf.save(fileName+".pdf");document.getElementById("status").textContent="PDF downloaded successfully!";return;
+}
+const quality=mode==="compress"?Number(document.getElementById("quality").value):.85;
+canvas.toBlob(blob=>{
+if(!blob){document.getElementById("status").textContent="Processing failed.";return;}
+const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fileName+"-"+mode+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+document.getElementById("status").textContent="Done! Image size: "+(blob.size/1024).toFixed(1)+" KB";
+},"image/jpeg",quality);
+}
+function filterTools(){const q=document.getElementById("search").value.toLowerCase();document.querySelectorAll(".tool").forEach(t=>{t.style.display=t.innerText.toLowerCase().includes(q)?"block":"none";});}
+showTool("compress");
+</script>
+</body>
+</html>
